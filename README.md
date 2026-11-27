@@ -15,7 +15,7 @@
 [![RSS](https://img.shields.io/badge/RSS-36.4%20MiB-success.svg)](#-performa--performance)
 [![CPU](https://img.shields.io/badge/CPU-1%25-success.svg)](#-performa--performance)
 
-[[Bahasa Indonesia]](#-bahasa-indonesia) · [[English]](#-english)
+[[Bahasa Indonesia]](#-bahasa-indonesia) · [[English]](#-english) · [[Screenshots]](#-tangkapan-layar--screenshots) · [[Credits]](#-kredit)
 
 </div>
 
@@ -44,8 +44,33 @@ atau subprocess.
 | **Mode jendela tersembunyi** | Saat minimize, sampling turun ke 5 detik — hemat baterai |
 | **Ikon jendela & tema gelap** | Tampilan mirip Windows Task Manager, ikon 9 ukuran + SVG |
 
+### 📸 Tangkapan layar / Screenshots
+
 <div align="center">
-<img src="docs/screenshots/processes-id.png" width="820" alt="KabaTask - halaman Proses">
+
+<table>
+<tr>
+<td width="50%"><a href="docs/screenshots/processes.png"><img src="docs/screenshots/processes.png" alt="Halaman Proses"></a><br>
+<sub><b>Proses</b> — dikelompokkan per aplikasi; KabaTask sendiri ditandai di paling atas<br>
+<i>Processes — grouped per application; KabaTask itself pinned at the top</i></sub></td>
+<td width="50%"><a href="docs/screenshots/performance-cpu.png"><img src="docs/screenshots/performance-cpu.png" alt="Performa: CPU"></a><br>
+<sub><b>Performa — CPU</b> — grafik 60 detik + 12 field detail<br>
+<i>Performance — CPU: 60-second graph + 12 detail fields</i></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/screenshots/performance-memory.png"><img src="docs/screenshots/performance-memory.png" alt="Performa: Memori"></a><br>
+<sub><b>Performa — Memori</b> — terpakai, tersedia, cache, swap<br>
+<i>Performance — Memory: used, available, cached, swap</i></sub></td>
+<td width="50%"><a href="docs/screenshots/performance-wifi.png"><img src="docs/screenshots/performance-wifi.png" alt="Performa: Wi-Fi"></a><br>
+<sub><b>Performa — Wi-Fi</b> — kecepatan kirim/terima + beban<br>
+<i>Performance — Wi-Fi: send/receive speed + load</i></sub></td>
+</tr>
+</table>
+
+</div>
+
+<div align="center">
+<sub>Klik gambar untuk ukuran penuh · <i>Click any image for full size</i></sub>
 </div>
 
 ### 📦 Instalasi
@@ -106,10 +131,6 @@ kedua aplikasi berjalan bersamaan, angka dibaca oleh Manager Tugas XFCE sendiri:
 | **CPU** | 3 % | **1 %** | **3× lebih ringan** |
 | **VSZ** (alamat virtual) | 460.9 MiB | **74.6 MiB** | **6.2× lebih kecil** |
 | Proses terpantau | 239 | 240 | seri |
-
-<div align="center">
-<img src="docs/screenshots/perbandingan-xfce.png" width="820" alt="Perbandingan dengan Manager Tugas XFCE">
-</div>
 
 **Kenapa bisa lebih ringan dari aplikasi C + GTK3?** Tk 8.6 hanya memetakan
 sedikit library, sementara GTK3 memetakan ratusan. Sampling `/proc` 240 proses
@@ -173,6 +194,39 @@ xfconf-query -c xfce4-keyboard-shortcuts \
 ```bash
 ./build-kabatask-deb.sh      # hasil: kabatask_1.5.1_amd64.deb
 ```
+
+### 👤 Kredit
+
+<table>
+<tr>
+<td width="32%"><b>Pembuat &amp; pengelola</b><br><i>Author &amp; maintainer</i></td>
+<td><b>Katon Bagaskoro</b> (<a href="https://github.com/Katon17">@Katon17</a>)<br>
+Konsep, desain antarmuka, pengujian di perangkat nyata, dan seluruh keputusan produk.</td>
+</tr>
+<tr>
+<td><b>Dibantu oleh 19 model AI</b><br><i>Assisted by 19 AI models</i></td>
+<td><code>Claude</code> <code>Gemini</code> <code>GPT</code> <code>Muse</code> <code>Qwen</code>
+<code>Hy</code> <code>Kimi</code> <code>Inkling</code> <code>Grok</code> <code>MiMo</code>
+<code>DeepSeek</code> <code>GLM</code> <code>MiniMax</code> <code>Step</code>
+<code>Mistral</code> <code>Beam</code> <code>Spark</code> <code>Nemotron</code>
+<code>Solar</code><br>
+Berperan dalam penulisan kode, penelusuran bug, dan penyusunan dokumentasi.</td>
+</tr>
+<tr>
+<td><b>Perangkat uji</b><br><i>Test hardware</i></td>
+<td>ThinkPad X270 — Intel Core i7-7600U, Intel HD Graphics 620, 7.5 GB RAM,
+Linux Mint 22.3 XFCE</td>
+</tr>
+<tr>
+<td><b>Lisensi</b><br><i>License</i></td>
+<td>MIT — lihat <a href="LICENSE">LICENSE</a></td>
+</tr>
+</table>
+
+<div align="center">
+<sub>Tanpa dukungan model-model di atas, proyek ini tidak akan sampai ke versi ini.<br>
+<i>Without the support of the models above, this project would not have reached this version.</i></sub>
+</div>
 
 ### 📄 Lisensi
 
@@ -306,6 +360,38 @@ xfconf-query -c xfce4-keyboard-shortcuts \
 ```bash
 ./build-kabatask-deb.sh      # output: kabatask_1.5.1_amd64.deb
 ```
+
+### 👤 Credits
+
+<table>
+<tr>
+<td width="32%"><b>Author &amp; maintainer</b></td>
+<td><b>Katon Bagaskoro</b> (<a href="https://github.com/Katon17">@Katon17</a>)<br>
+Concept, interface design, testing on real hardware, and every product decision.</td>
+</tr>
+<tr>
+<td><b>Assisted by 19 AI models</b></td>
+<td><code>Claude</code> <code>Gemini</code> <code>GPT</code> <code>Muse</code> <code>Qwen</code>
+<code>Hy</code> <code>Kimi</code> <code>Inkling</code> <code>Grok</code> <code>MiMo</code>
+<code>DeepSeek</code> <code>GLM</code> <code>MiniMax</code> <code>Step</code>
+<code>Mistral</code> <code>Beam</code> <code>Spark</code> <code>Nemotron</code>
+<code>Solar</code><br>
+Contributing to code, bug hunting, and documentation.</td>
+</tr>
+<tr>
+<td><b>Test hardware</b></td>
+<td>ThinkPad X270 — Intel Core i7-7600U, Intel HD Graphics 620, 7.5 GB RAM,
+Linux Mint 22.3 XFCE</td>
+</tr>
+<tr>
+<td><b>License</b></td>
+<td>MIT — see <a href="LICENSE">LICENSE</a></td>
+</tr>
+</table>
+
+<div align="center">
+<sub>Without the support of the models above, this project would not have reached this version.</sub>
+</div>
 
 ### 📄 License
 
