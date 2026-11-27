@@ -115,7 +115,10 @@ def build(version: str) -> str:
     sums = ""
     if os.path.exists(SUMS):
         with open(SUMS, encoding="utf-8") as fh:
-            sums = fh.read().strip()
+            # hanya tampilkan baris untuk versi ini (abaikan sisa build lama)
+            keep = [l for l in fh.read().splitlines()
+                    if re.search(r"kabatask_" + re.escape(version) + r"_", l)]
+        sums = "\n".join(keep).strip()
 
     out = (tpl
            .replace("{{VERSION}}", version)
