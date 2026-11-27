@@ -29,7 +29,7 @@ from tkinter import ttk
 # ===========================================================================
 APP_NAME = "KabaTask"
 APP_TAGLINE = "Task manager ringan untuk laptop tua"
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 AUTHOR = "Katon Bagaskoro"
 LICENSE = "MIT"
 DESCRIPTION = (
@@ -313,6 +313,18 @@ def save_prefs(**kw) -> None:
         pass
 
 
+def cpu_pct(ticks_delta: float, dt: float, ncpu: int) -> float:
+    """CPU % dengan skala 100% = SELURUH mesin (sama dengan top / XFCE Task Manager).
+
+    ticks_delta : selisih (utime+stime) dalam jiffies
+    dt          : selang waktu nyata dalam detik
+    ncpu        : jumlah core logis
+    """
+    if dt <= 0 or ncpu <= 0:
+        return 0.0
+    return max(0.0, ticks_delta / CLK / dt * 100.0 / ncpu)
+
+
 def fmt_bytes(n: float) -> str:
     n = float(n or 0)
     if n < 1024:
@@ -426,6 +438,8 @@ class Sampler:
         self.prev = {}
         self.prev_ts = 0.0
         self.procs: list[Proc] = []
+        # Semua nilai CPU memakai skala "100% = seluruh mesin" (seperti top),
+        # bukan "100% = satu core" (seperti ps). Konsisten di seluruh aplikasi.
         self.ncpu = os.cpu_count() or 1
         self.total_mem = 1
         self.cpu_util = 0.0
@@ -665,8 +679,8 @@ class Sampler:
                     if self._self_prev:
                         dt = now - self._self_prev[0]
                         if dt > 0:
-                            self.self_cpu = max(
-                                0.0, (ticks - self._self_prev[1]) / CLK / dt * 100.0)
+                            self.self_cpu = cpu_pct(
+                                ticks - self._self_prev[1], dt, os.cpu_count() or 1)
                     self._self_prev = (now, ticks)
                 except (ValueError, IndexError):
                     pass
@@ -947,7 +961,7 @@ class Sampler:
             cpu = 0.0
             old = self.prev.get(pid)
             if old and old[0] == p.start and dt > 0:
-                cpu = max(0.0, (ticks - old[1]) / CLK / dt * 100.0)
+                cpu = cpu_pct(ticks - old[1], dt, self.ncpu)
             cur[pid] = (p.start, ticks)
             p.cpu = cpu
             p.mem_pct = (p.rss / self.total_mem * 100) if self.total_mem else 0.0

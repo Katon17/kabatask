@@ -8,6 +8,29 @@ Versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.1] — 2026-11-27
+
+### 🇮🇩 Diperbaiki
+- **CPU per proses terlalu besar sebesar jumlah core.** Rumus CPU proses tidak
+  dibagi `ncpu`, sehingga skalanya "100 % = satu core" sementara CPU sistem
+  memakai "100 % = seluruh mesin". Di laptop 4 thread, QEMU yang aslinya 8 %
+  tampil ~20 %.
+  - Sekarang semua nilai CPU konsisten: **100 % = seluruh mesin** (sama dengan
+    `top` dan Manager Tugas XFCE).
+  - Rumus dipindah ke fungsi murni `cpu_pct()` supaya bisa diuji deterministik.
+  - Tes baru memverifikasi ncpu 1/2/4/8 dan **terbukti gagal** dengan rumus lama.
+
+### 🇬🇧 Fixed
+- **Per-process CPU was inflated by the number of cores.** The per-process CPU
+  formula was not divided by `ncpu`, so its scale was "100 % = one core" while
+  system CPU used "100 % = the whole machine". On a 4-thread laptop, QEMU using
+  8 % showed up as ~20 %.
+  - All CPU values are now consistent: **100 % = the whole machine**.
+  - The formula moved into a pure `cpu_pct()` function, testable deterministically.
+  - The new test verifies ncpu 1/2/4/8 and **provably fails** with the old formula.
+
+---
+
 ## [1.5.0] — 2026-11-27
 
 ### 🇮🇩 Ditambahkan

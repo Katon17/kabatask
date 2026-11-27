@@ -617,6 +617,24 @@ def main():
         assert labels and labels[0] == "group_self", f"grup pertama: {labels[:3]}"
     check("grup KabaTask tampil paling atas", self_first_group)
 
+    # --- skala CPU: 100% = seluruh mesin (sama dengan top/XFCE), bukan satu core
+    def cpu_scale():
+        clk = nano.CLK
+        # 1 core sibuk penuh selama 1 detik, di mesin N core:
+        #   ticks_delta = clk (1 detik penuh), dt = 1 s  ->  100/N %
+        for ncpu, expect in ((1, 100.0), (2, 50.0), (4, 25.0), (8, 12.5)):
+            got = nano.cpu_pct(clk, 1.0, ncpu)
+            assert abs(got - expect) < 0.01, (
+                f"ncpu={ncpu}: harusnya {expect}%, dapat {got}% "
+                f"(kalau {expect * ncpu} berarti tidak dibagi ncpu)")
+        # 2 core sibuk penuh di mesin 4 core -> 50 %
+        assert abs(nano.cpu_pct(2 * clk, 1.0, 4) - 50.0) < 0.01
+        # dt nol / negatif tidak boleh meledak
+        assert nano.cpu_pct(100, 0.0, 4) == 0.0
+        assert nano.cpu_pct(-5, 1.0, 4) == 0.0
+        return "100/2/4/8 core sesuai, 100% = seluruh mesin"
+    check("skala CPU: 100% = seluruh mesin (bukan satu core)", cpu_scale)
+
     # --- optimasi render: baris tak berubah tidak ditulis ulang
     def row_cache():
         from types import SimpleNamespace

@@ -54,7 +54,7 @@ atau subprocess.
 
 ```bash
 # unduh dari halaman Releases, lalu:
-sudo apt install ./kabatask_1.5.0_amd64.deb
+sudo apt install ./kabatask_1.5.1_amd64.deb
 kabatask
 ```
 
@@ -171,7 +171,7 @@ xfconf-query -c xfce4-keyboard-shortcuts \
 ### 🔧 Build paket .deb sendiri
 
 ```bash
-./build-kabatask-deb.sh      # hasil: kabatask_1.5.0_amd64.deb
+./build-kabatask-deb.sh      # hasil: kabatask_1.5.1_amd64.deb
 ```
 
 ### 📄 Lisensi
@@ -211,7 +211,7 @@ glib, or subprocess.
 
 ```bash
 # download from the Releases page, then:
-sudo apt install ./kabatask_1.5.0_amd64.deb
+sudo apt install ./kabatask_1.5.1_amd64.deb
 kabatask
 ```
 
@@ -304,7 +304,7 @@ xfconf-query -c xfce4-keyboard-shortcuts \
 ### 🔧 Building the .deb yourself
 
 ```bash
-./build-kabatask-deb.sh      # output: kabatask_1.5.0_amd64.deb
+./build-kabatask-deb.sh      # output: kabatask_1.5.1_amd64.deb
 ```
 
 ### 📄 License

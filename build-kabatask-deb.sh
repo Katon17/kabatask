@@ -3,7 +3,7 @@
 # Pakai: ./build-kabatask-deb.sh [arch]   (default: arch mesin ini)
 set -e
 ARCH="${1:-$(dpkg --print-architecture)}"
-VER="1.5.0"
+VER="1.5.1"
 HERE=$(cd "$(dirname "$0")" && pwd)
 STAGE=$(mktemp -d)
 
