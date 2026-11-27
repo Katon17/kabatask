@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KabaTask
+GenericName=Task Manager
+Comment=Task manager ringan (Tkinter, tanpa GTK4) oleh Katon Bagaskoro
+Exec=kabatask
+Icon=io.github.kabako.kabatask
+Terminal=false
+Categories=System;Monitor;
+Keywords=task;process;monitor;memory;cpu;gpu;kabatask;
+StartupNotify=false

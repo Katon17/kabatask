@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#085ebc"/>
+      <stop offset="100%" stop-color="#1a82e2"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect x="22" y="26" width="212" height="212" rx="29"/>
+    </clipPath>
+  </defs>
+  <rect x="22" y="30" width="212" height="212" rx="29" fill="#000" opacity="0.28"/>
+  <rect x="22" y="26" width="212" height="212" rx="29" fill="url(#card)"/>
+  <g clip-path="url(#clip)">
+    <polygon fill="#3674bc" opacity="0.95"
+      points="22,175 51,165 70,155 99,151 131,175 159,195 178,179 199,177 234,165 234,238 22,238"/>
+    <polygon fill="#6cbbf5"
+      points="22,190 48,184 77,180 109,178 137,182 153,166 174,158 199,170 234,181 234,238 22,238"/>
+    <polyline fill="none" stroke="#a8dafc" stroke-width="1.6"
+      points="22,190 48,184 77,180 109,178 137,182 153,166 174,158 199,170 234,181"/>
+  </g>
+  <g transform="translate(198 196)">
+    <ellipse cx="0" cy="9" rx="17" ry="22" fill="#1a1c20"/>
+    <ellipse cx="0" cy="15" rx="12" ry="15" fill="#f8f8fa"/>
+    <ellipse cx="0" cy="-13" rx="14" ry="15" fill="#1a1c20"/>
+    <circle cx="-5.5" cy="-15" r="2.6" fill="#fff"/>
+    <circle cx="5.5" cy="-15" r="2.6" fill="#fff"/>
+    <polygon points="-4.5,-8 4.5,-8 0,-2.5" fill="#f2ac28"/>
+    <ellipse cx="-6" cy="30" rx="7" ry="3.2" fill="#f2ac28"/>
+    <ellipse cx="6" cy="30" rx="7" ry="3.2" fill="#f2ac28"/>
+  </g>
+</svg>

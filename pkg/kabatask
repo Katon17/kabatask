@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher KabaTask
+exec python3 /usr/share/kabatask/kabatask.py "$@"

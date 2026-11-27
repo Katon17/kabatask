@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    name: "GUI + sampler tests (Python ${{ matrix.python }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install Tk (needed to import tkinter)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-tk
+
+      - name: Run GUI tests (fake Tk, no X server needed)
+        run: python3 guitest.py
+
+      - name: Run headless sampler benchmark
+        run: python3 selftest.py --ticks 3
+
+      - name: Check CLI --about works in both languages
+        run: |
+          python3 src/kabatask.py --about --lang id | head -3
+          python3 src/kabatask.py --about --lang en | head -3
