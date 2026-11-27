@@ -7,16 +7,16 @@ on:
 
 jobs:
   test:
-    # nama job tetap sederhana supaya badge mudah dibaca
     name: "Python ${{ matrix.python }}"
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # 3.8 sengaja tidak dipakai: runner Ubuntu 24.04+ tidak lagi menyediakan
-        # binary Python 3.8, dan dukungan keamanannya sudah habis (Okt 2024).
-        # Kode tetap kompatibel 3.8 lewat `from __future__ import annotations`.
-        python: ["3.9", "3.10", "3.12", "3.13"]
+        # Runner GitHub (Ubuntu 24.04/26.04) hanya menyediakan Python 3.10+.
+        # 3.8 dan 3.9 sudah EOL dan binary-nya tidak ada lagi di runner,
+        # jadi memasukkannya ke matrix hanya menghasilkan job merah.
+        # Kode tetap kompatibel 3.8+ berkat `from __future__ import annotations`.
+        python: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -61,3 +61,86 @@ jobs:
               sys.exit(1)
           print(f"{len(m.STRINGS)} kunci terjemahan lengkap (id + en)")
           PY
+
+  build-deb:
+    name: "Build .deb (amd64)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends dpkg-dev fakeroot python3-tk
+
+      - name: Build the package
+        run: |
+          chmod +x build-kabatask-deb.sh
+          ./build-kabatask-deb.sh
+
+      - name: Verify the package
+        run: |
+          DEB=$(ls -1 kabatask_*.deb | head -1)
+          echo "== $DEB =="
+          dpkg-deb -f "$DEB"
+          dpkg-deb -c "$DEB" | grep -c hicolor
+
+      - name: Upload as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kabatask-deb
+          path: kabatask_*.deb
+          if-no-files-found: error
+
+  release:
+    # Rilis otomatis: setiap push ke main yang VERSION-nya belum punya release
+    name: "Buat Release"
+    needs: [test, build-deb]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baca versi dari source
+        id: v
+        run: |
+          VER=$(grep -oP '^VERSION = "\K[0-9.]+' src/kabatask.py)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "Versi terdeteksi: $VER"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends dpkg-dev fakeroot
+
+      - name: Build .deb
+        run: |
+          chmod +x build-kabatask-deb.sh
+          ./build-kabatask-deb.sh
+
+      - name: Hitung checksum
+        run: sha256sum kabatask_*.deb > SHA256SUMS && cat SHA256SUMS
+
+      - name: Buat release (kalau belum ada)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.v.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG sudah ada — mengunggah ulang aset."
+            gh release upload "$TAG" kabatask_*.deb SHA256SUMS --clobber
+          else
+            gh release create "$TAG" \
+              --title "KabaTask $TAG" \
+              --notes-file .github/RELEASE_NOTES.md \
+              kabatask_*.deb SHA256SUMS
+          fi
+
+      - name: Ringkasan
+        run: |
+          echo "### Release ${{ steps.v.outputs.tag }} ✅" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/tag/${{ steps.v.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"
