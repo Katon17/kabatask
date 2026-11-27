@@ -73,6 +73,37 @@ Plus screenshot bila menyangkut tampilan.
 
 ---
 
+## Merilis versi baru
+
+Catatan rilis **tidak ditulis manual** — dibuat dari sumber:
+
+```bash
+# 1. naikkan versi di src/kabatask.py
+VERSION = "1.5.2"
+
+# 2. tambahkan bagian baru di CHANGELOG.md (wajib ada heading 🇮🇩 dan 🇬🇧)
+## [1.5.2] — 2026-12-01
+### 🇮🇩 Diperbaiki
+...
+### 🇬🇧 Fixed
+...
+
+# 3. cek
+python3 tools/release_notes.py --check
+
+# 4. lihat hasilnya
+python3 tools/release_notes.py
+
+# 5. commit + push -> CI membangun .deb dan membuat Release otomatis
+git add -A && git commit -m "feat: ... (v1.5.2)" && git push
+```
+
+Generator akan **gagal dengan pesan jelas** kalau changelog belum punya bagian
+untuk versi itu, atau kalau heading bahasanya tidak lengkap. Jadi tidak mungkin
+lagi rilis dengan catatan versi yang salah.
+
+---
+
 # 🇬🇧 English
 
 Thanks for caring! This project is small and simple, so the rules are few.
@@ -94,6 +125,35 @@ cd kabatask
 python3 guitest.py            # expect "Semua tes GUI lolos"
 python3 selftest.py --ticks 3 # expect "SELFTEST SELESAI"
 ```
+
+## Releasing a new version
+
+Release notes are **not written by hand** — they are generated:
+
+```bash
+# 1. bump the version in src/kabatask.py
+VERSION = "1.5.2"
+
+# 2. add a new section to CHANGELOG.md (both 🇮🇩 and 🇬🇧 headings required)
+## [1.5.2] — 2026-12-01
+### 🇮🇩 Diperbaiki
+...
+### 🇬🇧 Fixed
+...
+
+# 3. validate
+python3 tools/release_notes.py --check
+
+# 4. preview
+python3 tools/release_notes.py
+
+# 5. commit + push -> CI builds the .deb and creates the Release automatically
+git add -A && git commit -m "feat: ... (v1.5.2)" && git push
+```
+
+The generator **fails with a clear message** if the changelog has no section for
+that version, or if either language heading is missing. It is no longer possible
+to ship a release with notes for the wrong version.
 
 ## Adding a translatable string
 

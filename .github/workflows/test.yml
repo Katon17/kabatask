@@ -48,6 +48,9 @@ jobs:
           python3 src/kabatask.py --about --lang id | head -3
           python3 src/kabatask.py --about --lang en | head -3
 
+      - name: Release notes are in sync with VERSION and CHANGELOG
+        run: python3 tools/release_notes.py --check
+
       - name: Both language packs are complete
         run: |
           python3 - <<'PY'
@@ -124,18 +127,25 @@ jobs:
       - name: Hitung checksum
         run: sha256sum kabatask_*.deb > SHA256SUMS && cat SHA256SUMS
 
+      - name: Buat catatan rilis dari VERSION + CHANGELOG
+        run: |
+          python3 tools/release_notes.py -o RELEASE_BODY.md
+          echo "--- 12 baris pertama ---"
+          head -12 RELEASE_BODY.md
+
       - name: Buat release (kalau belum ada)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.v.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG sudah ada — mengunggah ulang aset."
+            echo "Release $TAG sudah ada — memperbarui catatan + aset."
+            gh release edit "$TAG" --title "KabaTask $TAG" --notes-file RELEASE_BODY.md
             gh release upload "$TAG" kabatask_*.deb SHA256SUMS --clobber
           else
             gh release create "$TAG" \
               --title "KabaTask $TAG" \
-              --notes-file .github/RELEASE_NOTES.md \
+              --notes-file RELEASE_BODY.md \
               kabatask_*.deb SHA256SUMS
           fi
 
