@@ -25,3 +25,4 @@ pulihkan-release.sh
 SHA256SUMS
 RELEASE_BODY.md
 kabatask_*.deb
+*.save             # cadangan otomatis editor (micro/nano)

@@ -94,6 +94,15 @@ Skrip ini: menaikkan `VERSION`, menyisipkan kerangka bagian baru di
 Skrip **berhenti** kalau: versi tidak lebih tinggi, versi sudah ada di
 CHANGELOG, direktori kerja kotor, atau masih ada kalimat contoh di CHANGELOG.
 
+Kalau kamu membatalkan di tengah jalan (Ctrl-C, jawab "tidak", atau validasi
+gagal), skrip **mengembalikan sendiri** `VERSION` dan `CHANGELOG` ke keadaan
+HEAD — repo tidak pernah ditinggal setengah jadi. Dua perintah pemulihan:
+
+```bash
+tools/rilis-baru.sh --lanjutkan   # selesaikan rilis yang tertunda
+tools/rilis-baru.sh --batalkan    # kembalikan VERSION & CHANGELOG ke HEAD
+```
+
 ### 2. Segarkan Release — `tools/perbarui-rilis.sh`
 
 ```bash
@@ -178,6 +187,15 @@ It bumps `VERSION`, inserts a new section skeleton into `CHANGELOG.md` (both �
 
 It **stops** if: the version is not higher, the version already exists in the
 CHANGELOG, the working tree is dirty, or the placeholder text is still there.
+
+If you cancel midway (Ctrl-C, answering "no", or a failed validation), the script
+**restores** `VERSION` and `CHANGELOG` to their HEAD state on its own — the repo
+is never left half-released. Two recovery commands:
+
+```bash
+tools/rilis-baru.sh --lanjutkan   # finish the pending release
+tools/rilis-baru.sh --batalkan    # restore VERSION & CHANGELOG to HEAD
+```
 
 ### 2. Refresh the Release — `tools/perbarui-rilis.sh`
 
