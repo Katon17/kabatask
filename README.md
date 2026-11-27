@@ -8,6 +8,7 @@
 *A lightweight task manager for older laptops.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/Katon17/kabatask/actions/workflows/test.yml/badge.svg)](https://github.com/Katon17/kabatask/actions/workflows/test.yml)
 [![Python](https://img.shields.io/badge/python-3.8%2B-yellow.svg)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#-instalasi--installation)
 [![VSZ](https://img.shields.io/badge/VSZ-74.6%20MiB-success.svg)](#-performa--performance)
@@ -66,6 +67,7 @@ python3 src/kabatask.py
 ```
 
 **Dependensi:** `python3` (≥ 3.8) dan `python3-tk`. Tidak ada yang lain.
+Diuji otomatis di Python 3.9, 3.10, 3.12, dan 3.13 lewat GitHub Actions.
 
 ```bash
 sudo apt install python3-tk      # kalau belum ada
@@ -222,6 +224,7 @@ python3 src/kabatask.py
 ```
 
 **Dependencies:** `python3` (≥ 3.8) and `python3-tk`. Nothing else.
+Automatically tested on Python 3.9, 3.10, 3.12, and 3.13 via GitHub Actions.
 
 ```bash
 sudo apt install python3-tk      # if missing

@@ -7,25 +7,35 @@ on:
 
 jobs:
   test:
-    name: "GUI + sampler tests (Python ${{ matrix.python }})"
+    # nama job tetap sederhana supaya badge mudah dibaca
+    name: "Python ${{ matrix.python }}"
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.8", "3.10", "3.12"]
+        # 3.8 sengaja tidak dipakai: runner Ubuntu 24.04+ tidak lagi menyediakan
+        # binary Python 3.8, dan dukungan keamanannya sudah habis (Okt 2024).
+        # Kode tetap kompatibel 3.8 lewat `from __future__ import annotations`.
+        python: ["3.9", "3.10", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
 
+      - name: Show interpreter version
+        run: python3 -VV
+
       - name: Install Tk (needed to import tkinter)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3-tk
+          sudo apt-get install -y --no-install-recommends python3-tk
+
+      - name: Check the source compiles
+        run: python3 -m py_compile src/kabatask.py guitest.py selftest.py make-icon.py
 
       - name: Run GUI tests (fake Tk, no X server needed)
         run: python3 guitest.py
@@ -33,7 +43,21 @@ jobs:
       - name: Run headless sampler benchmark
         run: python3 selftest.py --ticks 3
 
-      - name: Check CLI --about works in both languages
+      - name: CLI --about works in both languages
         run: |
           python3 src/kabatask.py --about --lang id | head -3
           python3 src/kabatask.py --about --lang en | head -3
+
+      - name: Both language packs are complete
+        run: |
+          python3 - <<'PY'
+          import importlib.util, sys
+          spec = importlib.util.spec_from_file_location("k", "src/kabatask.py")
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          missing = [k for k, v in m.STRINGS.items() if set(v) != {"id", "en"}]
+          if missing:
+              print("Entri tidak lengkap:", missing)
+              sys.exit(1)
+          print(f"{len(m.STRINGS)} kunci terjemahan lengkap (id + en)")
+          PY
