@@ -15,3 +15,9 @@ dist/
 .idea/
 *.swp
 .DS_Store
+
+# berkas bantu lokal / hasil build
+buat-repo.sh
+perbaiki-author.sh
+pulihkan-release.sh
+SHA256SUMS
