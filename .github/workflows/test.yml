@@ -81,6 +81,19 @@ jobs:
           chmod +x build-kabatask-deb.sh
           ./build-kabatask-deb.sh
 
+      # Penjaga: nama paket wajib memuat VERSION dari src/kabatask.py.
+      # Tanpa ini, .deb bisa bernomor versi lama sementara Release memakai versi baru.
+      - name: Package version matches VERSION
+        run: |
+          VER=$(grep -oP '^VERSION = "\K[0-9.]+' src/kabatask.py)
+          DEB="kabatask_${VER}_amd64.deb"
+          if [ ! -f "$DEB" ]; then
+            echo "::error::Paket $DEB tidak ditemukan. Isi folder:"
+            ls -1 *.deb || true
+            exit 1
+          fi
+          echo "Cocok: $DEB"
+
       - name: Verify the package
         run: |
           DEB=$(ls -1 kabatask_*.deb | head -1)

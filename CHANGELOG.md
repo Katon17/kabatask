@@ -8,6 +8,48 @@ Versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.2] — 2026-11-27
+
+### 🇮🇩 Ditambahkan & diperbaiki
+**Ditambahkan**
+- **`tools/rilis-baru.sh`** — menyiapkan rilis baru dalam satu perintah:
+  menaikkan `VERSION`, menyisipkan kerangka bagian CHANGELOG (heading 🇮🇩 dan 🇬🇧),
+  membuka editor, memvalidasi, lalu commit `release: vX.Y.Z` dan push.
+  Menerima `patch` / `minor` / `major` atau versi eksplisit.
+- **`tools/perbarui-rilis.sh`** — membangun `.deb`, membuat `SHA256SUMS` hanya
+  untuk versi itu, lalu memperbarui Release dengan `gh release edit` dan
+  `upload --clobber`. Ada mode `--uji` yang tidak menyentuh GitHub.
+- **Topik repositori** untuk memudahkan penemuan di GitHub.
+
+**Diperbaiki**
+- **Nomor versi `.deb` bisa tertinggal dari `VERSION`.**
+  `build-kabatask-deb.sh` menyimpan `VER="1.5.1"` secara hardcode, jadi setelah
+  `VERSION` dinaikkan, paket yang dibangun tetap bernomor lama sementara Release
+  memakai versi baru. Sekarang skrip membaca `VERSION` dari `src/kabatask.py`
+  (satu sumber kebenaran), dan CI punya langkah penjaga yang **gagal** kalau
+  nama berkas `.deb` tidak memuat versi yang benar.
+
+### 🇬🇧 Added & fixed
+**Added**
+- **`tools/rilis-baru.sh`** — prepares a new release in one command: bumps
+  `VERSION`, inserts a CHANGELOG section skeleton (both 🇮🇩 and 🇬🇧 headings),
+  opens your editor, validates, then commits `release: vX.Y.Z` and pushes.
+  Accepts `patch` / `minor` / `major` or an explicit version.
+- **`tools/perbarui-rilis.sh`** — builds the `.deb`, writes a `SHA256SUMS` for
+  that version only, then refreshes the Release with `gh release edit` and
+  `upload --clobber`. Ships a `--uji` dry-run mode that never touches GitHub.
+- **Repository topics** to make the project easier to find on GitHub.
+
+**Fixed**
+- **The `.deb` version number could lag behind `VERSION`.**
+  `build-kabatask-deb.sh` hardcoded `VER="1.5.1"`, so after bumping `VERSION`
+  the built package kept the old number while the Release used the new one. The
+  script now reads `VERSION` from `src/kabatask.py` (single source of truth), and
+  CI has a guard step that **fails** if the `.deb` filename does not carry the
+  correct version.
+
+---
+
 ## [1.5.1] — 2026-11-27
 
 ### 🇮🇩 Diperbaiki

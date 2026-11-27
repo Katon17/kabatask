@@ -75,6 +75,38 @@ Plus screenshot bila menyangkut tampilan.
 
 ## Merilis versi baru
 
+Ada dua skrip bantu. Yang pertama menyiapkan rilis, yang kedua menyegarkan
+Release kalau CI belum/terlambat memperbaruinya.
+
+### 1. Siapkan rilis — `tools/rilis-baru.sh`
+
+```bash
+tools/rilis-baru.sh patch          # 1.5.1 -> 1.5.2
+tools/rilis-baru.sh minor          # 1.5.1 -> 1.6.0
+tools/rilis-baru.sh 1.6.0          # versi eksplisit
+tools/rilis-baru.sh patch --tanpa-push
+```
+
+Skrip ini: menaikkan `VERSION`, menyisipkan kerangka bagian baru di
+`CHANGELOG.md` (heading 🇮🇩 **dan** 🇬🇧), membuka editor, memvalidasi dengan
+`release_notes.py --check`, lalu commit (`release: vX.Y.Z`) dan push.
+
+Skrip **berhenti** kalau: versi tidak lebih tinggi, versi sudah ada di
+CHANGELOG, direktori kerja kotor, atau masih ada kalimat contoh di CHANGELOG.
+
+### 2. Segarkan Release — `tools/perbarui-rilis.sh`
+
+```bash
+tools/perbarui-rilis.sh --uji      # latihan: bangun paket + hitung checksum, GitHub tidak disentuh
+tools/perbarui-rilis.sh            # paket .deb -> SHA256SUMS -> gh release edit + upload --clobber
+```
+
+Membaca versi dari `src/kabatask.py`, membangun `.deb`, membuat `SHA256SUMS`
+**hanya untuk versi itu**, membuat catatan rilis, lalu memperbarui Release.
+Tidak perlu menunggu CI.
+
+### 3. Alur manual (kalau lebih suka tanpa skrip)
+
 Catatan rilis **tidak ditulis manual** — dibuat dari sumber:
 
 ```bash
@@ -127,6 +159,38 @@ python3 selftest.py --ticks 3 # expect "SELFTEST SELESAI"
 ```
 
 ## Releasing a new version
+
+There are two helper scripts: one prepares the release, the other refreshes the
+Release if CI has not (or not yet) updated it.
+
+### 1. Prepare a release — `tools/rilis-baru.sh`
+
+```bash
+tools/rilis-baru.sh patch          # 1.5.1 -> 1.5.2
+tools/rilis-baru.sh minor          # 1.5.1 -> 1.6.0
+tools/rilis-baru.sh 1.6.0          # explicit version
+tools/rilis-baru.sh patch --tanpa-push
+```
+
+It bumps `VERSION`, inserts a new section skeleton into `CHANGELOG.md` (both 🇮🇩
+**and** 🇬🇧 headings), opens your editor, validates with
+`release_notes.py --check`, then commits (`release: vX.Y.Z`) and pushes.
+
+It **stops** if: the version is not higher, the version already exists in the
+CHANGELOG, the working tree is dirty, or the placeholder text is still there.
+
+### 2. Refresh the Release — `tools/perbarui-rilis.sh`
+
+```bash
+tools/perbarui-rilis.sh --uji      # dry run: build + checksum, GitHub untouched
+tools/perbarui-rilis.sh            # build .deb -> SHA256SUMS -> gh release edit + upload --clobber
+```
+
+Reads the version from `src/kabatask.py`, builds the `.deb`, writes a
+`SHA256SUMS` **for that version only**, generates the release notes, and updates
+the Release. No need to wait for CI.
+
+### 3. Manual flow (if you prefer no scripts)
 
 Release notes are **not written by hand** — they are generated:
 

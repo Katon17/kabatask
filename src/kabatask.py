@@ -29,7 +29,7 @@ from tkinter import ttk
 # ===========================================================================
 APP_NAME = "KabaTask"
 APP_TAGLINE = "Task manager ringan untuk laptop tua"
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 AUTHOR = "Katon Bagaskoro"
 LICENSE = "MIT"
 DESCRIPTION = (

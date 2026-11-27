@@ -2,9 +2,17 @@
 # build-kabatask-deb.sh — bikin paket .deb untuk KabaTask.
 # Pakai: ./build-kabatask-deb.sh [arch]   (default: arch mesin ini)
 set -e
-ARCH="${1:-$(dpkg --print-architecture)}"
-VER="1.5.1"
 HERE=$(cd "$(dirname "$0")" && pwd)
+ARCH="${1:-$(dpkg --print-architecture)}"
+# Versi diambil dari SATU sumber kebenaran: src/kabatask.py
+VER=$(sed -n 's/^VERSION *= *"\([0-9][0-9.]*\)".*/\1/p' "$HERE/src/kabatask.py" | head -1)
+if [ -z "$VER" ]; then
+  echo "GAGAL: tidak menemukan baris VERSION = \"x.y.z\" di src/kabatask.py" >&2
+  exit 1
+fi
+if [ -n "$PH_VER" ]; then
+  VER="$PH_VER"
+fi
 STAGE=$(mktemp -d)
 
 mkdir -p "$STAGE/DEBIAN" \
