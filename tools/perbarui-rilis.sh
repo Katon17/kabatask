@@ -85,32 +85,35 @@ if [ -n "${VERSAI_SEBELUM// /}" ]; then
 fi
 
 # ---------- 6. catatan rilis ----------
-python3 tools/release_notes.py -o RELEASE_BODY.md
+# pakai berkas sementara di luar repo supaya direktori kerja tetap bersih
+CATATAN="$(mktemp -t kabatask-notes.XXXXXX.md)"
+trap 'rm -f "$CATATAN"' EXIT
+python3 tools/release_notes.py -o "$CATATAN"
 # hanya baris "sha256  namaberkas" (64 heksadesimal di awal baris) yang dihitung
-jumlah_cs="$(grep -cE '^[0-9a-f]{64}  kabatask_[0-9]+\.[0-9]+\.[0-9]+_amd64\.deb$' RELEASE_BODY.md || true)"
+jumlah_cs="$(grep -cE '^[0-9a-f]{64}  kabatask_[0-9]+\.[0-9]+\.[0-9]+_amd64\.deb$' "$CATATAN" || true)"
 jumlah_cs="${jumlah_cs:-0}"
 # baris itu muncul dua kali (bagian Indonesia + Inggris) — itu benar
 if [ "$jumlah_cs" -ne 2 ]; then
   warn "Jumlah baris checksum: $jumlah_cs (diharapkan 2: satu di bagian 🇮🇩, satu di 🇬🇧)"
-  grep -nE '^[0-9a-f]{64}' RELEASE_BODY.md | sed 's/^/    /' || true
+  grep -nE '^[0-9a-f]{64}' "$CATATAN" | sed 's/^/    /' || true
 else
   info "Checksum versi ini muncul di kedua bagian bahasa, tanpa sisa versi lama"
 fi
 # jangan sampai ada checksum versi lain
-if grep -qE '^[0-9a-f]{64}  kabatask_' RELEASE_BODY.md && \
-   grep -E '^[0-9a-f]{64}  kabatask_' RELEASE_BODY.md | grep -qv "kabatask_${VERSI}_"; then
-  fail "Ada checksum versi lain di RELEASE_BODY.md — generator gagal menyaring."
+if grep -qE '^[0-9a-f]{64}  kabatask_' "$CATATAN" && \
+   grep -E '^[0-9a-f]{64}  kabatask_' "$CATATAN" | grep -qv "kabatask_${VERSI}_"; then
+  fail "Ada checksum versi lain di catatan rilis — generator gagal menyaring."
 fi
 info "Tidak ada checksum versi lama"
 
 judul "Pratinjau bagian Verifikasi unduhan"
-awk '/Verifikasi unduhan/,/^$/' RELEASE_BODY.md | sed 's/^/    /'
+awk '/Verifikasi unduhan/,/^$/' "$CATATAN" | sed 's/^/    /'
 
 # ---------- 7. kirim ke GitHub ----------
 judul "Segarkan Release $TAG"
 if [ "$UJI" = "1" ]; then
   warn "Mode --uji: berhenti di sini. Perintah yang akan dijalankan:"
-  printf '%s\n' "    gh release edit $TAG --title \"KabaTask $TAG\" --notes-file RELEASE_BODY.md"
+  printf '%s\n' "    gh release edit $TAG --title \"KabaTask $TAG\" --notes-file <berkas sementara>"
   printf '%s\n' "    gh release upload $TAG $DEB SHA256SUMS --clobber"
   exit 0
 fi
@@ -118,10 +121,10 @@ fi
 if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
   warn "Release $TAG belum ada — akan dibuat baru."
   gh release create "$TAG" --repo "$REPO" \
-     --title "KabaTask $TAG" --notes-file RELEASE_BODY.md \
+     --title "KabaTask $TAG" --notes-file "$CATATAN" \
      "$DEB" SHA256SUMS
 else
-  gh release edit "$TAG" --repo "$REPO" --title "KabaTask $TAG" --notes-file RELEASE_BODY.md
+  gh release edit "$TAG" --repo "$REPO" --title "KabaTask $TAG" --notes-file "$CATATAN"
   info "Catatan rilis diperbarui"
   gh release upload "$TAG" --repo "$REPO" "$DEB" SHA256SUMS --clobber
   info "Aset diperbarui (.deb + SHA256SUMS)"
@@ -133,5 +136,4 @@ gh release view "$TAG" --repo "$REPO" --json tagName,name,assets,updatedAt \
   --jq '"  tag     : \(.tagName)\n  judul   : \(.name)\n  diperbarui: \(.updatedAt)\n  aset    : " + ([.assets[] | "\(.name) (\(.size) B)"] | join(", "))'
 
 printf '\n%s\n' "  Buka: https://github.com/$REPO/releases/tag/$TAG"
-rm -f RELEASE_BODY.md
 info "Selesai"

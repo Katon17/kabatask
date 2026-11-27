@@ -20,4 +20,8 @@ dist/
 buat-repo.sh
 perbaiki-author.sh
 pulihkan-release.sh
+
+# artefak rilis — dibuat ulang tiap kali oleh tools/perbarui-rilis.sh
 SHA256SUMS
+RELEASE_BODY.md
+kabatask_*.deb
