@@ -899,23 +899,31 @@ def main():
     check("read_pss: PID mati -> 0, PID sendiri -> > 0", pss_read)
 
     def pss_rotation():
+        # Uji rotasi memakai PID palsu supaya tidak bergantung pada izin baca
+        # dan tidak dipengaruhi proses yang muncul/hilang di tengah uji.
+        # Anggaran dibuat sangat kecil agar tiap tick hanya membaca beberapa
+        # PID — dengan begitu penunjuk rotasi wajib maju.
         smp = nano.Sampler()
-        smp.sample_system()
-        smp.sample_processes()
-        assert len(smp.procs) > 0
-        awal = dict(smp._pss)
-        # paksa semua kedaluwarsa, lalu maju beberapa tick
-        tersentuh = set()
-        for k in range(8):
-            sebelum = dict(smp._pss)
-            smp.sample_pss(smp.procs, time.time() + 40 * (k + 1))
-            tersentuh.update(pid for pid, v in smp._pss.items()
-                             if sebelum.get(pid) != v)
-        assert len(tersentuh) == len(smp.procs), \
-            f"rotasi PSS hanya menyentuh {len(tersentuh)}/{len(smp.procs)} proses"
-        assert smp._pss_idx < max(1, len(smp.procs)), "indeks PSS di luar rentang"
+        smp.pss_ttl = 0.0
+        smp.pss_ttl_gagal = 0.0
+        smp.pss_anggaran_ms = 0.001
+        procs = []
+        for i in range(20):
+            q = nano.Proc()
+            q.pid = 900000 + i
+            q.start = 1
+            procs.append(q)
+        posisi = []
+        for k in range(25):
+            smp.sample_pss(procs, 10.0 + k)
+            posisi.append(smp._pss_idx)
+        assert len(set(posisi)) > 1, f"penunjuk rotasi macet di {posisi[0]}"
+        assert all(0 <= x < len(procs) for x in posisi), "indeks PSS keluar rentang"
+        tercatat = {k for k in smp._pss} & {q.pid for q in procs}
+        assert len(tercatat) == len(procs), \
+            f"rotasi hanya menyentuh {len(tercatat)}/{len(procs)} PID"
         return True
-    check("rotasi PSS: semua PID tersentuh, indeks terkendali", pss_rotation)
+    check("rotasi PSS: penunjuk maju, semua PID tercatat", pss_rotation)
 
     def pss_budget():
         smp = nano.Sampler()

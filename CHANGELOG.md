@@ -10,11 +10,50 @@ Versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [1.5.3] — 2026-11-28
 
-### 🇮🇩 Ditambahkan
-- Tulis perubahan dalam Bahasa Indonesia di sini.
+### 🇮🇩 Diperbaiki
+- **Total memori grup terlalu besar karena menjumlahkan RSS.** RSS menghitung
+  halaman memori bersama (library, binary) secara penuh di setiap proses,
+  sehingga grup dengan banyak proses tampak jauh lebih besar daripada
+  kenyataan.
+  - Baris **per proses tetap memakai RSS** (cepat, dari `/proc/<pid>/statm`).
+  - **Total grup dan total bagian kini memakai PSS** dari
+    `/proc/<pid>/smaps_rollup`, yang membagi halaman bersama secara
+    proporsional. Hasil ukur: PSS 1,2 GB berbanding RSS 1,7 GB.
+  - PSS dibaca bergiliran dengan anggaran **8 ms per tick** dan nilai sah
+    3 detik, jadi biaya tetap di bawah 1 % CPU walau ada 200 proses.
+  - Bila PSS suatu proses belum terbaca, total memakai RSS-nya sebagai
+    gantian — angka tidak pernah kosong.
+- **`.gitignore`: komentar di baris yang sama dengan pola tidak berlaku.**
+  Baris `*.save  # cadangan editor` membuat git membaca seluruh baris sebagai
+  pola, sehingga cadangan editor ikut ter-commit. Komentar kini di baris
+  sendiri.
+- **Tes rotasi PSS tidak lagi bergantung pada izin baca.** Tes lama memaksa
+  semua nilai kedaluwarsa lalu menuntut setiap PID dibaca ulang; pada mesin
+  yang punya proses tak terbaca (milik user lain) tes itu gagal palsu. Tes
+  sekarang memakai PID palsu dan menguji penunjuk rotasi.
 
-### 🇬🇧 Added
-- Write the changes in English here.
+### 🇬🇧 Fixed
+- **Group memory totals were inflated because RSS values were summed.** RSS
+  counts shared pages (libraries, binaries) in full in every process, so a group
+  with many processes looked much larger than reality.
+  - **Per-process rows still use RSS** (cheap, from `/proc/<pid>/statm`).
+  - **Group totals and section totals now use PSS** from
+    `/proc/<pid>/smaps_rollup`, which shares out common pages proportionally.
+    Measured: PSS 1.2 GB versus RSS 1.7 GB.
+  - PSS is read in rotation with an **8 ms per-tick budget** and values stay
+    valid for 3 seconds, keeping cost below 1 % CPU even with 200 processes.
+  - If a process has no PSS yet, its RSS is used as a fallback — numbers are
+    never blank.
+- **`.gitignore`: a comment on the same line as a pattern is ignored by git.**
+  The line `*.save  # editor backup` made git read the whole line as the
+  pattern, so editor backups were committed. Comments now live on their own
+  line.
+- **The PSS rotation test no longer depends on read permissions.** The old test
+  expired every value then demanded each PID be re-read; on machines with
+  unreadable processes (owned by other users) it failed falsely. It now uses
+  fake PIDs and tests the rotation pointer instead.
+
+---
 
 ## [1.5.2] — 2026-11-27
 
