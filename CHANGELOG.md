@@ -8,6 +8,14 @@ Versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.3] — 2026-11-28
+
+### 🇮🇩 Ditambahkan
+- Tulis perubahan dalam Bahasa Indonesia di sini.
+
+### 🇬🇧 Added
+- Write the changes in English here.
+
 ## [1.5.2] — 2026-11-27
 
 ### 🇮🇩 Ditambahkan & diperbaiki

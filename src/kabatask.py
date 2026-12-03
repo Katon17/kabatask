@@ -29,7 +29,7 @@ from tkinter import ttk
 # ===========================================================================
 APP_NAME = "KabaTask"
 APP_TAGLINE = "Task manager ringan untuk laptop tua"
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 AUTHOR = "Katon Bagaskoro"
 LICENSE = "MIT"
 DESCRIPTION = (
@@ -426,11 +426,30 @@ def read(path: str, limit=1 << 20) -> str:
 class Proc:
     __slots__ = ("pid", "ppid", "name", "state", "utime", "stime", "rss", "vsz",
                  "threads", "nice", "start", "cpu", "mem_pct", "user", "cmdline",
-                 "app", "category")
+                 "app", "category", "pss")
 
     def __init__(self):
         self.app = ""
         self.category = "background"
+        self.pss = 0            # 0 = belum dibaca; lihat Sampler.sample_pss()
+
+
+def read_pss(pid: int) -> int:
+    """PSS proses dalam bita dari /proc/<pid>/smaps_rollup (0 kalau tidak ada).
+
+    PSS membagi halaman bersama (library, binary) secara proporsional, jadi
+    jumlah PSS beberapa proses tidak melebih-lebihkan memori terpakai —
+    berbeda dengan RSS yang menghitung halaman bersama penuh di setiap proses.
+    Butuh izin baca; proses milik user lain akan mengembalikan 0.
+    """
+    try:
+        with open(f"/proc/{pid}/smaps_rollup", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("Pss:"):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError):
+        pass
+    return 0
 
 
 class Sampler:
@@ -448,6 +467,14 @@ class Sampler:
         self.swap = {}
         self.load = (0.0, 0.0, 0.0)
         self.uptime = 0.0
+        # PSS: dibaca bergiliran (bukan tiap tick) supaya tetap murah.
+        # smaps_rollup ~8x lebih mahal daripada statm, jadi rotasi per tick
+        # dengan kedaluwarsa 3 detik memberi akurasi cukup pada beban minimal.
+        self._pss: dict[int, tuple[float, int, int]] = {}   # pid -> (waktu, start, pss)
+        self._pss_idx = 0
+        self.pss_ttl = 3.0            # detik; PSS dianggap sah selama ini
+        self.pss_ttl_gagal = 30.0     # detik; proses tak terbaca dicoba ulang jarang
+        self.pss_anggaran_ms = 8.0    # anggaran waktu baca PSS per tick
         self.hist = {"cpu": [], "mem": [], "disk_r": [], "disk_w": [],
                      "rx": [], "tx": []}
         self.hist_gpu: list[float] = []
@@ -922,6 +949,61 @@ class Sampler:
             self.gpu_util = 0.0
 
     # ---- process sample ---------------------------------------------------
+    def sample_pss(self, procs: list[Proc], now: float) -> None:
+        """Perbarui pss tiap proses secara bergiliran.
+
+        Membaca smaps_rollup ~8x lebih mahal daripada statm, jadi tidak mungkin
+        untuk semua proses setiap detik. Di sini pembacaan dirotasi dengan
+        anggaran waktu tetap (~8 ms per tick = di bawah 1 % CPU) dan nilai sah
+        selama PSS_TTL detik. Hasilnya: PSS semua proses diperbarui bergiliran
+        dalam beberapa detik, sementara biaya tiap tick tetap kecil.
+
+        Proses yang tidak boleh dibaca (milik user lain) dicatat sebagai 0 dan
+        hanya dicoba ulang tiap PSS_TTL_GAGAL detik, supaya tidak membuang
+        syscall berulang kali.
+        """
+        if not procs:
+            return
+        batas = time.perf_counter() + self.pss_anggaran_ms / 1000.0
+
+        # buang catatan PID yang sudah mati
+        hidup = {p.pid for p in procs}
+        for pid in [k for k in self._pss if k not in hidup]:
+            del self._pss[pid]
+
+        n = len(procs)
+        mulai = self._pss_idx % n
+        dicoba = 0
+        for off in range(n):
+            i = (mulai + off) % n
+            p = procs[i]
+            dicoba = off + 1
+            catat = self._pss.get(p.pid)
+            if catat and catat[1] == p.start:
+                batas_umur = self.pss_ttl if catat[2] else self.pss_ttl_gagal
+                if (now - catat[0]) < batas_umur:
+                    p.pss = catat[2]
+                    continue
+            p.pss = read_pss(p.pid)
+            self._pss[p.pid] = (now, p.start, p.pss)
+            if time.perf_counter() > batas:
+                break
+        # maju satu putaran penuh: putaran berikutnya mulai dari titik ini,
+        # bukan mengulang dari awal (dulu macet di indeks 0)
+        self._pss_idx = (mulai + dicoba) % n
+
+        # sisa proses memakai nilai terakhir yang diketahui (bisa 0 = belum ada)
+        for p in procs:
+            if not p.pss:
+                catat = self._pss.get(p.pid)
+                if catat and catat[1] == p.start:
+                    p.pss = catat[2]
+
+    def pss_coverage(self) -> tuple[int, int]:
+        """(jumlah proses yang punya PSS, jumlah proses yang belum pernah dicoba)."""
+        punya = sum(1 for p in self.procs if p.pss)
+        return punya, len(self.procs)
+
     def sample_processes(self):
         now = time.time()
         dt = max(1e-3, now - self.prev_ts) if self.prev_ts else 0.0
@@ -970,6 +1052,7 @@ class Sampler:
         self.prev = cur
         self.prev_ts = now
         self._fill_meta(procs, now)
+        self.sample_pss(procs, now)
         procs.sort(key=lambda x: -x.cpu)
         self.procs = procs
 
@@ -1318,7 +1401,9 @@ class ProcessTable(tk.Frame):
             if not section:
                 continue
             total = sum(len(v) for _k, v in section)
-            tmem = sum(p.rss for _k, v in section for p in v)
+            # Total memakai PSS: halaman bersama tidak dihitung berkali-kali.
+            # Kalau PSS belum terbaca (0), pakai RSS sebagai gantinya.
+            tmem = sum((p.pss or p.rss) for _k, v in section for p in v)
             tproc = sum(len(v) for _k, v in section)
             cpu = sum(p.cpu for _k, v in section for p in v)
             rows.append(("header", label, total, cpu, tmem))
@@ -1354,7 +1439,7 @@ class ProcessTable(tk.Frame):
                 key, cat, plist = r[1], r[2], r[3]
                 gid = f"g:{key[0]}:{cat}"
                 cpu = sum(p.cpu for p in plist)
-                mem = sum(p.rss for p in plist)
+                mem = sum((p.pss or p.rss) for p in plist)
                 arrow = "▾" if key in self.expanded else "▸"
                 vals = (f"    {arrow} {key[0]}",
                         "", "", "", f"{cpu:.1f}%", fmt_bytes(mem), "")

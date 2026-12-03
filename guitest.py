@@ -24,6 +24,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import sys
+import time
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -889,6 +890,71 @@ def main():
         assert before == after, f"item bertambah {before} -> {after} (bocor)"
     check("5x render: jumlah item stabil (tidak bocor)", repeated_render)
 
+    # --- PSS: total grup memakai PSS, baris per proses tetap RSS
+    def pss_read():
+        # read_pss tidak boleh melempar untuk PID yang tidak ada
+        assert nano.read_pss(999999) == 0
+        assert nano.read_pss(os.getpid()) > 0
+        return True
+    check("read_pss: PID mati -> 0, PID sendiri -> > 0", pss_read)
+
+    def pss_rotation():
+        smp = nano.Sampler()
+        smp.sample_system()
+        smp.sample_processes()
+        assert len(smp.procs) > 0
+        awal = dict(smp._pss)
+        # paksa semua kedaluwarsa, lalu maju beberapa tick
+        tersentuh = set()
+        for k in range(8):
+            sebelum = dict(smp._pss)
+            smp.sample_pss(smp.procs, time.time() + 40 * (k + 1))
+            tersentuh.update(pid for pid, v in smp._pss.items()
+                             if sebelum.get(pid) != v)
+        assert len(tersentuh) == len(smp.procs), \
+            f"rotasi PSS hanya menyentuh {len(tersentuh)}/{len(smp.procs)} proses"
+        assert smp._pss_idx < max(1, len(smp.procs)), "indeks PSS di luar rentang"
+        return True
+    check("rotasi PSS: semua PID tersentuh, indeks terkendali", pss_rotation)
+
+    def pss_budget():
+        smp = nano.Sampler()
+        smp.sample_system()
+        smp.sample_processes()
+        smp.pss_anggaran_ms = 0.001      # anggaran sangat kecil -> harus memotong
+        t0 = time.perf_counter()
+        smp.sample_pss(smp.procs, time.time() + 99)
+        ms = (time.perf_counter() - t0) * 1000
+        assert ms < 60, f"anggaran PSS tidak dipatuhi ({ms:.1f} ms)"
+        return True
+    check("anggaran waktu PSS dipatuhi", pss_budget)
+
+    def group_total_uses_pss():
+        # dua proses dengan RSS sama tapi PSS berbeda -> total harus pakai PSS
+        a, b = nano.Proc(), nano.Proc()
+        a.pid, b.pid = 1001, 1002
+        a.app = b.app = "uji-grup"
+        a.category = b.category = "app"
+        a.state = b.state = "S"
+        a.user = b.user = "u"
+        a.cmdline = b.cmdline = ""
+        a.threads = b.threads = 1
+        a.nice = b.nice = 0
+        a.start = b.start = 1
+        a.cpu = b.cpu = 0.0
+        a.mem_pct = b.mem_pct = 0.0
+        a.rss = b.rss = 500 * 1024 * 1024        # 500 MB masing-masing
+        a.pss, b.pss = 300 * 1024 * 1024, 200 * 1024 * 1024
+        app.proc_page.expanded = set()
+        app.proc_page.render([a, b], "", True)
+        baris = [r for r in app.proc_page.rows if r[0] == "group"]
+        assert baris, "baris grup tidak terbentuk"
+        total = list(baris[0][3])
+        mem = sum((p.pss or p.rss) for p in total)
+        assert mem == 500 * 1024 * 1024, f"total grup {mem} bukan jumlah PSS"
+        assert mem != sum(p.rss for p in total), "total masih memakai RSS"
+        return True
+    check("total grup memakai PSS (bukan RSS)", group_total_uses_pss)
     print()
     if FAILED:
         print(f"\033[31m{len(FAILED)} tes GAGAL:\033[0m " + ", ".join(FAILED))
